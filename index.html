@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دراسة هيكلية النظام والجدوى التشغيلية لخدمة أتمتة توريد الوقود الذكي</title>
+    <style>
+        :root {
+            --primary-dark: #1a252f;
+            --corporate-blue: #2c3e50;
+            --accent-gold: #b38600;
+            --bg-canvas: #f4f6f9;
+            --text-dark: #2c3e50;
+            --border-color: #d1d5db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+            line-height: 1.8;
+            background-color: var(--bg-canvas);
+            margin: 0;
+            padding: 50px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            background: #ffffff;
+            margin: 0 auto;
+            padding: 50px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            position: relative;
+            border-top: 6px solid var(--corporate-blue);
+        }
+
+        /* زر التصدير التفاعلي */
+        .pdf-btn-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+
+        .btn-pdf {
+            background-color: #16a085;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 11pt;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-pdf:hover {
+            background-color: #117a65;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 25px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 22pt;
+            margin: 0 0 12px 0;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--accent-gold);
+            font-size: 13pt;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            font-size: 15pt;
+            border-right: 5px solid var(--accent-gold);
+            padding-right: 15px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        h3 {
+            color: var(--corporate-blue);
+            font-size: 12pt;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0 0 18px 0;
+            text-align: justify;
+            font-size: 11pt;
+        }
+
+        .corporate-notice {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-right: 5px solid var(--corporate-blue);
+            padding: 22px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .alert-box {
+            background-color: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-right: 5px solid #e53e3e;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 10.5pt;
+        }
+        
+        .fee-notice {
+            background-color: #f0fff4;
+            border: 1px solid #c6f6d5;
+            border-right: 5px solid #38a169;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 4px;
+            font-size: 10pt;
+            color: #22543d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+        }
+
+        th {
+            background-color: var(--corporate-blue);
+            color: #ffffff;
+            padding: 14px;
+            text-align: right;
+            font-size: 11pt;
+            font-weight: 600;
+            border: 1px solid var(--corporate-blue);
+        }
+
+        td {
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            text-align: right;
+            font-size: 11pt;
+            color: #334155;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        ul, ol {
+            margin-top: 5px;
+            margin-bottom: 20px;
+            padding-right: 25px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            font-size: 11pt;
+        }
+
+        .matrix-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            transition: all 0.3s ease;
+        }
+
+        .matrix-card.error-highlight {
+            border: 2px solid #e53e3e !important;
+            box-shadow: 0 0 12px rgba(229, 62, 62, 0.25) !important;
+        }
+
+        /* منع انقسام العناصر في منتصف الصفحات عند التصدير للـ PDF لتقليل المساحات الفارغة */
+        .matrix-card, .corporate-notice, table, tr, footer {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        /* تصميم حقل ملاحظات العميل القابل للكتابة */
+        #client-notes:empty::before {
+            content: "أدخل ملاحظاتك أو أي متطلبات إضافية تود إضافتها هنا للمناقشة...";
+            color: #94a3b8;
+        }
+
+        #client-notes:focus {
+            border-color: #3182ce !important;
+            background-color: #fdfefe;
+            box-shadow: 0 0 8px rgba(49, 130, 206, 0.1);
+        }
+
+        .matrix-title {
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-size: 12pt;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+
+        .options-grid {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-box {
+            margin-bottom: 15px;
+            padding: 15px 15px 15px 40px;
+            position: relative;
+            background: #fdfdfd;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-box:hover {
+            border-color: #cbd5e1;
+            background-color: #f8fafc;
+        }
+
+        .option-box::before {
+            content: "⬜";
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 12pt;
+            color: #cbd5e1;
+            transition: all 0.2s ease;
+        }
+
+        .option-box.selected {
+            border-color: #3182ce;
+            background-color: #ebf8ff;
+        }
+
+        .option-box.selected::before {
+            content: "☑️";
+            color: #3182ce;
+        }
+
+        .option-box strong {
+            color: var(--corporate-blue);
+            display: inline-block;
+            margin-right: 25px;
+            font-size: 11.5pt;
+        }
+
+        .option-desc {
+            margin-right: 25px;
+            margin-top: 5px;
+            color: #475569;
+            font-size: 10.5pt;
+        }
+
+        footer {
+            margin-top: 60px;
+            border-top: 2px solid var(--border-color);
+            padding-top: 25px;
+            text-align: center;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 10.5pt;
+        }
+
+        /* إخفاء الأزرار أثناء الطباعة واستخراج الملف */
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+                border-top: none;
+            }
+            .pdf-btn-container, .no-print {
+                display: none !important;
+            }
+            @page {
+                size: A4;
+                margin: 20mm 15mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>الدراسة الفنية وتحليل المتطلبات التشغيلية لمنظومة توريد الوقود الذكية</h1>
+            <div class="subtitle">وثيقة المخطط الهيكلي والمواصفات القياسية لإطلاق التطبيق وبناء الأرباح</div>
+        </header>
+
+        <h2>1. الأهداف الإستراتيجية للمشروع وزيادة الأرباح</h2>
+        <div class="corporate-notice">
+            <p>تهدف هذه الدراسة الشاملة إلى رسم البنية التحتية البرمجية لتطبيق ذكي ومحترف مخصص لتوصيل وتوريد الديزل. الهدف الأساسي من الانتقال من الطريقة اليدوية (الاتصالات والواتساب) إلى الأتمتة الكاملة هو بناء **منظومة تجارية متطورة ومحكمة تشغيلياً** تمنع أي هدر مالي، وترفع كفاءة التوصيل، وتضمن القدرة على التوسع السريع لزيادة الأرباح وتوسيع قاعدة العملاء بشكل مستمر.</p>
+        </div>
+
+        <h2>2. الأقسام الأساسية للنظام التقني المتكامل (تطبيقان منفصلان)</h2>
+        <p>لضمان الاستقرار التام وسهولة الاستخدام وصناعة أصول تقنية قوية، يتكون النظام من تطبيقين منفصلين تماماً يعملان بالتزامن عبر خوادم سحابية محمية:</p>
+        
+        <h3>أولاً: تطبيق العملاء والمنشآت (واجهة الهاتف المحمول للطلب)</h3>
+        <ul>
+            <li>
+                <strong>نظام تسجيل الدخول الآمن برقم الجوال (عبر الواتساب):</strong>
+                عملية تسجيل دخول محمية لضمان جدية الطلبات ومنع الحسابات الوهمية؛ حيث يتم استخدام <strong>خدمة تطبيق الواتساب المباشرة</strong> لإرسال رموز التحقق المؤقتة إلى جوال العميل بدلاً من الرسائل النصية العادية لضمان وصولها الفوري.
+                <div class="fee-notice">
+                    📈 <strong>توضيح التكلفة التشغيلية:</strong> هذه الخدمة اقتصادية جداً وميسرة؛ حيث تعتمد على اشتراكات رمزية ميسرة **(قد تقل عن 20 ريال شهرياً)** لضمان استقرار إرسال الأكواد.
+                </div>
+            </li>
+            <li><strong>شاشة تحديد كمية الديزل وحساب التكلفة تلقائياً:</strong> واجهة بسيطة ومفهومة تمكن الشركات، المصانع، والأفراد من طلب الكمية المطلوبة بدقة (باللتر أو الجالون أو طلب تعبئة خزان كامل)، مع حساب السعر الإجمالي للطلب بشكل آلي فوراً.</li>
+            <li>
+                <strong>تحديد موقع العميل بدقة على الخريطة (خرائط جوجل):</strong>
+                ربط مباشر مع الخرائط العالمية يتيح للعميل تحديد موقع منشأته أو مشروعه الإنشائي على الخريطة بدقة، مما يلغي تماماً مشكلة ضياع السائقين أو الأخطاء في وصف العناوين البدائية.
+                <div class="fee-notice">
+                    📈 <strong>توضيح التكلفة التشغيلية:</strong> استخدام ميزة خرائط جوجل لتحديد المواقع يتميز بتكلفة رمزية للغاية بحسب الاستهلاك الفعلي وزيادة حجم الطلبات والمبيعات، ويكون هذا المبلغ بسيطاً جداً **(وقد يقل عن 20 ريال شهرياً)** في فترات التشغيل.
+                </div>
+            </li>
+            <li><strong>استقبل الإشعارات الفورية اللحظية:</strong> يتلقى العميل تنبيهات منبثقة مباشرة على شاشة جواله عند تحديث حالة طلبه (مثال: تم قبول طلبك، الشاحنة في الطريق إليك، تم تفريغ الشحنة بنجاح).</li>
+            <li><strong>شاشة نظام المقترحات والتقييمات:</strong> تتيح للعميل تقييم مستوى الخدمة وسرعة التوصيل وكتابة رأيه أو مقترحاته بعد كل عملية تفريغ، لضمان رضا العملاء المستمر وبناء الولاء للمنشأة.</li>
+        </ul>
+
+        <h3>ثانياً: تطبيق إدارة الطلبات والعمليات (تطبيق منفصل خاص بصاحب المشروع)</h3>
+        <div class="fee-notice" style="background-color: #ebf8ff; border-color: #bee3f8; border-right: 5px solid #3182ce; color: #2b6cb0; margin-bottom: 20px;">
+            💡 <strong>ملاحظة تشغيلية (نموذج المالك-السائق):</strong> بناءً على طبيعة العمل الحالية حيث أن صاحب المشروع هو من يقوم بعملية توصيل وتفريغ الديزل بنفسه وبشاحنته الخاصة، فقد تم دمج مهام السائق ومهام الإدارة في هذا التطبيق الموحد، مما يلغي الحاجة لبناء تطبيق ثالث مستقل للسائقين ويوفر التكلفة التشغيلية والتقنية بشكل كامل.
+        </div>
+        <ul>
+            <li><strong>لوحة تحكم كاملة داخل تطبيق الهاتف:</strong> تطبيق منفصل تماماً مخصص لصاحب العمل يثبته على جواله الخاص ليدير منه كل شؤون النشاط التجاري والطلب والمبيعات والعملاء، بالإضافة إلى تتبع موقع الطلبات المفتوحة للوصول إليها مباشرة.</li>
+            <li><strong>استقبل إشعارات الطلبات الفورية (صوت تنبيهي):</strong> بمجرد أن يقوم أي عميل بإرسال طلب جديد، يصل تطبيق الإدارة إشعار فوري منبثق ومصحوب بنغمة تنبيهية واضحة تنبه صاحب المشروع بوجود طلب مع تفاصيله وموقعه الجغرافي للبدء في التحرك فوراً.</li>
+            <li><strong>نظام تحديث الأسعار اللحظي:</strong> شاشة مخصصة داخل تطبيق الإدارة تتيح لصاحب المشروع تعديل سعر لتر الديزل في ثانية واحدة، ليتحدث السعر الجديد فوراً وتلقائياً عند جميع العملاء في تطبيق الطلب لمواكبة تقلبات السوق.</li>
+            <li><strong>إدارة الطلبات ومراقبة التقارير:</strong> شاشة لاستعراض كشوفات المبيعات اليومية، والتقارير المالية، وحجم الكميات الموردة لضمان الرقابة المطلقة وحساب الأرباح بدقة.</li>
+        </ul>
+
+        <h2>3. جدول المواصفات الفنية والعوائد التجارية للنظام</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%;">الميزة الفنية في النظام</th>
+                    <th style="width: 70%;">العائد المالي والتشغيلي المحقق للمنشأة (فوائد النظام)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>نظام الإشعارات اللحظية والاتصال الفوري</strong></td>
+                    <td>ربط تطبيق العملاء وتطبيق الإدارة بنظام تنبيهات فوري وسريع يضمن وصول تفاصيل الطلبات والإلغاء والتحديثات في نفس الثانية وبكفاءة تامة.</td>
+                </tr>
+                <tr>
+                    <td><strong>التحديد الجغرافي ونقاط الخرائط</strong></td>
+                    <td>الاعتماد الإلزامي على إحداثيات الخريطة المباشرة لضمان الوصول للمصانع، المزارع، والمشاريع الإنشائية في أي مكان بدقة وتوفير وقت المشاوير الضائع.</td>
+                </tr>
+                <tr>
+                    <td><strong>الأمان والرقابة المالية</strong></td>
+                    <td>أمان وحماية كاملة لكافة المعاملات والفواتير الصادرة، مما يضمن إحكام الرقابة المالية المطلقة، ومنع أي تلاعب، ومطابقة المبيعات بالتدفقات النقدية.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>4. استبيان تحديد خيارات التشغيل وإستراتيجية العمل (موجه للعميل)</h2>
+        <p>عزيزي العميل، يرجى مراجعة وتحديد الخيارات المفضلة لديك لبناء النظام وفقاً لخطتك التجارية المستهدفة لزيادة الأرباح:</p>
+
+        <div class="matrix-card">
+            <div class="matrix-title">البند الأول: آلية تسعير الديزل ومعالجة تقلبات الأسواق</div>
+            <ul class="options-grid">
+                <li class="option-box">
+                    <strong>نظام التسعير المرن واللحظي:</strong>
+                    <div class="option-desc">يتيح لك تعديل سعر اللتر من تطبيق الإدارة الخاص بك في أي وقت، ليتغير فوراً داخل تطبيق العملاء قبل إتمام طلباتهم.</div>
+                </li>
+                <li class="option-box">
+                    <strong>نظام السعر الثابت:</strong>
+                    <div class="option-desc">تثبيت السعر داخل التطبيق ولا يتم تعديله إلا يدوياً على فترات متباعدة.</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="matrix-card">
+            <div class="matrix-title">البند الثاني: قنوات تحصيل الأموال وطرق الدفع والتحقق المعتمدة</div>
+            <ul class="options-grid">
+                <li class="option-box">
+                    <strong>الدفع الإلكتروني المباشر (عبر البطاقات البنكية والمحافظ الرقمية):</strong>
+                    <div class="option-desc">يتيح للعميل الدفع مباشرة عبر التطبيق قبل تحرك الشاحنة.</div>
+                    <div class="alert-box">
+                        ⚠️ <strong>ملاحظة قانونية وفنية هامة:</strong> تفعيل هذا الخيار يشترط إلزامياً وجود <strong>سجل تجاري رسمي</strong> للمنشأة، كما يتطلب من العميل توفير كافة الأوراق والمتطلبات القانونية مع بوابة الدفع الإلكتروني، مع العلم أن هذا الخيار يتطلب تكاليف إضافية للتطوير ورسوم اشتراك ونسب مقتطعة من بوابات الدفع الوسيطة.
+                    </div>
+                </li>
+                <li class="option-box">
+                    <strong>التحصيل المباشر والتحويل البنكي المرن:</strong>
+                    <div class="option-desc">يتيح للعميل الدفع نقداً (كاش) أو عبر أجهزة الشبكة للسائق عند تفريغ الديزل، أو اختيار <strong>"التحويل البنكي المباشر"</strong> لرقم حساب أو آيبان المؤسسة؛ وفي حالة التحويل، يلزم التطبيق العميل **بإرفاق صورة إيصال التحويل أو كتابة رقم العملية** داخل التطبيق لتقوم الإدارة بمراجعتها واعتماد الطلب بعد التحقق الفعلي من الحساب البنكي.</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="matrix-card">
+            <div class="matrix-title">البند الثالث: البنية التحتية وسعة النظام للتوسع المستقبلي</div>
+            <ul class="options-grid">
+                <li class="option-box">
+                    <strong>بنية تحتية كبرى قابلة للتوسع اللانهائي:</strong>
+                    <div class="option-desc">تصميم وهيكلة النظام من اليوم الأول ليستوعب آلاف العملاء والشركات، والقدرة الفورية على ربط أسطول شاحنات ضخم وتوزيع المهام مستقبلاً داخل تطبيق الإدارة دون الحاجة لإعادة تعديل البرمجة.</div>
+                </li>
+                <li class="option-box">
+                    <strong>بنية تحتية متوسطة المدى:</strong>
+                    <div class="option-desc">تهيئة خوادم الاستضافة للتعامل مع أعداد محددة في البداية، ومن ثم ترقية السيرفرات تدريجياً مع نمو النشاط التجاري.</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="matrix-card">
+            <div class="matrix-title">البند الرابع: شروط التوصيل وجدولة الطلبات دقيقة الأرباح</div>
+            <ul class="options-grid">
+                <li class="option-box">
+                    <strong>تفعيل الحد الأدنى للطلب:</strong>
+                    <div class="option-desc">اشتراط حد أدنى للكمية (مثلاً: ألا يقل الطلب عن 100 لتر) لضمان ربحية كل مشوار للشاحنة وتغطية مصاريف التشغيل للمناطق البعيدة وتحقيق هامش ربح ممتاز.</div>
+                </li>
+                <li class="option-box">
+                    <strong>نظام جدولة الطلبات والتعاقدات مسبقاً:</strong>
+                    <div class="option-desc">دعم ميزة حجز طلبات الديزل بتواريخ وأوقات مستقبلية (لخدمة الشركات والمصانع التي تحتاج الديزل بشكل دوري)، بالإضافة إلى خيار الطلب الفوري المباشر.</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="matrix-card">
+            <div class="matrix-title">البند الخامس: نظام المقترحات وتقييمات العملاء لجودة الخدمة</div>
+            <ul class="options-grid">
+                <li class="option-box">
+                    <strong>تفعيل نظام التقييمات والمقترحات المتكامل:</strong>
+                    <div class="option-desc">إتاحة شاشة للعميل بعد كل طلب لتقييم سرعة الخدمة وإبداء الملاحظات، وتظهر لك هذه البيانات فوراً في تطبيق الإدارة الخاص بك لرقابة وضبط جودة الخدمة والتعامل مع ملاحظات العملاء فوراً لحماية سمعة النشاط التجاري.</div>
+                </li>
+                <li class="option-box">
+                    <strong>إلغاء نظام التقييمات حالياً:</strong>
+                    <div class="option-desc">التركيز على دورة الطلب والتوصيل فقط بدون واجهات إضافية للآراء والمقترحات.</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="matrix-card">
+            <div class="matrix-title">البند السادس: تحديد النطاق الجغرافي وتكلفة التوصيل للمناطق</div>
+            <ul class="options-grid">
+                <li class="option-box">
+                    <strong>حساب تكلفة توصيل متغيرة (ديناميكية):</strong>
+                    <div class="option-desc">يتم حساب المسافة تلقائياً عبر خرائط جوجل من مستودع/محطة المنشأة إلى موقع العميل، وحساب رسوم توصيل إضافية متناسبة مع الكيلومترات لضمان تغطية تكلفة الوقود والمشوار للعملاء البعيدين، مع إمكانية رفض الطلبات التي تقع خارج نطاق العمل الأقصى تلقائياً (مثلاً أبعد من 80 كم).</div>
+                </li>
+                <li class="option-box">
+                    <strong>تكلفة توصيل ثابتة ونطاق عمل محدد:</strong>
+                    <div class="option-desc">تطبيق تسعيرة توصيل موحدة وثابتة لجميع الطلبات بغض النظر عن المسافة، طالما كان موقع العميل يقع ضمن حدود المدينة المعتمدة للخدمة، مع منع الطلبات القادمة من خارج هذه الحدود تماماً.</div>
+                </li>
+                <li class="option-box">
+                    <strong>تعديل تكلفة التوصيل يدوياً من الإدارة:</strong>
+                    <div class="option-desc">إتاحة حقل مرن لتكلفة التوصيل في تفاصيل الطلب، بحيث يمكن لصاحب المشروع (الإدارة) تعديل وتحديد الرسوم يدوياً بعد تلقي الطلب بناءً على الاتفاق والتنسيق المباشر والودي مع العميل (مثلاً للمناطق الوعرة أو المشاريع ذات الترتيبات الخاصة).</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="matrix-card">
+            <div class="matrix-title">البند السابع: نوع المواد البترولية الموردة ونطاق المنتجات</div>
+            <ul class="options-grid">
+                <li class="option-box">
+                    <strong>توصيل الديزل فقط (الخيار الحالي):</strong>
+                    <div class="option-desc">التركيز على مادة الديزل فقط كمنتج وحيد في التطبيق، وتكون جميع الشاشات والتقارير المالية وواجهات الطلب مبسطة وموجهة لحساب كميات الديزل باللتر.</div>
+                </li>
+                <li class="option-box">
+                    <strong>دعم مواد بترولية متعددة (بترول/بنزين، جاز/كيروسين، إلخ):</strong>
+                    <div class="option-desc">تصميم النظام ليتيح للعملاء اختيار نوع الوقود المطلوب من القائمة عند الطلب، مع توفير شاشات لإدارة وتحديث أسعار كل مادة على حدة من لوحة التحكم، وحساب الإيرادات والأرباح لكل منتج بشكل منفصل.</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="corporate-notice" style="background-color: #fffaf0; border-right: 5px solid #dd6b20; margin-top: 40px; padding: 25px;">
+            <h3 style="color: #dd6b20; margin-top: 0; font-size: 13pt;">📝 ملاحظات وإضافات العميل</h3>
+            <p>إذا كان لديك أي تعديلات، إضافات ترغب بذكرها، أو نقاط تشعر أنها غير واضحة في هذا المخطط، يرجى كتابتها هنا:</p>
+            <div id="client-notes" contenteditable="true" style="border: 1px dashed #cbd5e1; min-height: 120px; background-color: #ffffff; border-radius: 4px; margin-top: 15px; padding: 15px; color: #334155; font-size: 11pt; text-align: right; outline: none; transition: all 0.2s ease;"></div>
+        </div>
+
+        <div class="corporate-notice" style="background-color: #f7fafc; border-right: 5px solid #4a5568; margin-top: 25px; padding: 25px;">
+            <h3 style="color: #4a5568; margin-top: 0; font-size: 13pt;">📢 تنويه هام بخصوص مسار العمل</h3>
+            <p>يرجى العلم بأن هذه الوثيقة تمثل <strong>دراسة أولية ومبدئية للمشروع</strong>. ونحن بانتظار جوابك الكريم على الأسئلة والخيارات التشغيلية الموضحة في الاستبيان أعلاه. وبناءً على ردودك، سنقوم بما يلي:</p>
+            <ol style="margin-bottom: 0;">
+                <li>صياغة وإعداد <strong>الدراسة الفنية والمالية الكاملة والنهائية</strong> للمشروع.</li>
+                <li>تحديد <strong>السعر النهائي وتكلفة التطوير ومدة التنفيذ</strong> بدقة.</li>
+                <li>الاتفاق النهائي وتوقيع عقد بدء المشروع للبدء في التنفيذ المباشر.</li>
+            </ol>
+        </div>
+
+        <!-- زر الحفظ والتصدير التفاعلي بنهاية الصفحة -->
+        <div class="no-print" style="display: flex; justify-content: center; margin-top: 40px; margin-bottom: 20px;">
+            <button id="save-pdf-btn" class="btn-pdf" style="background-color: #2b6cb0; padding: 16px 32px; font-size: 13pt; border-radius: 6px; width: 100%; max-width: 420px; justify-content: center; gap: 12px; box-shadow: 0 4px 12px rgba(43, 108, 176, 0.25);">
+                💾 حفظ ومشاركة الدراسة كـ PDF (مع إجاباتك)
+            </button>
+        </div>
+
+        <footer>
+            تم إعداد وتجهيز المخطط الفني والدراسة التشغيلية العليا لمنظومة توريد الوقود الذكية.<br>
+            <span style="font-size: 10pt; color: #64748b; display: block; margin-top: 10px;">جميع الحقوق محفوظة لدى المطور عبد الله البكري &copy; 2026</span>
+        </footer>
+
+    </div>
+
+    <!-- مكتبة تصدير الـ PDF تلقائياً دون فتح نافذة الطباعة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // تفعيل اختيار الخيارات عند الضغط عليها
+        document.querySelectorAll('.option-box').forEach(box => {
+            box.addEventListener('click', () => {
+                const card = box.closest('.matrix-card');
+                // إزالة التنبيه الأحمر بمجرد قيام المستخدم بالاختيار
+                card.classList.remove('error-highlight');
+                
+                const title = card.querySelector('.matrix-title').textContent;
+                
+                // البند الرابع يدعم الاختيارات المتعددة، بقية البنود اختيار أحادي (mutually exclusive)
+                if (title.includes("البند الرابع")) {
+                    box.classList.toggle('selected');
+                } else {
+                    card.querySelectorAll('.option-box').forEach(sibling => {
+                        if (sibling !== box) sibling.classList.remove('selected');
+                    });
+                    box.classList.add('selected');
+                }
+            });
+        });
+
+        // دالة حفظ وتنزيل الـ PDF تلقائياً
+        function downloadPDF() {
+            // التحقق من تحديد خيار واحد على الأقل في كل بند من البنود السبعة
+            const cards = document.querySelectorAll('.matrix-card');
+            let allFilled = true;
+            let firstMissingCard = null;
+            let missingBands = [];
+
+            cards.forEach(card => {
+                card.classList.remove('error-highlight');
+                const selected = card.querySelectorAll('.option-box.selected');
+                if (selected.length === 0) {
+                    allFilled = false;
+                    card.classList.add('error-highlight');
+                    if (!firstMissingCard) {
+                        firstMissingCard = card;
+                    }
+                    const title = card.querySelector('.matrix-title').textContent;
+                    const bandName = title.split(':')[0].trim();
+                    missingBands.push(bandName);
+                }
+            });
+
+            // إذا وجد سؤال غير مجاب عليه، نمنع التحميل وننبه العميل
+            if (!allFilled) {
+                firstMissingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                alert("تنبيه: يجب اختيار إجابة واحدة على الأقل في البنود التالية لحفظ الملف كـ PDF:\n\n" + missingBands.join('\n'));
+                return;
+            }
+
+            // إخفاء الأزرار لمنع ظهورها في ملف الـ PDF المصدر
+            const buttons = document.querySelectorAll('.no-print');
+            buttons.forEach(el => el.style.setProperty('display', 'none', 'important'));
+
+            // تحديد حاوية الدراسة بالكامل لتصديرها
+            const element = document.querySelector('.container');
+
+            // إعدادات تصدير ملف الـ PDF (تقليل الهوامش وحل مشكلة الصفحات الفارغة)
+            const opt = {
+                margin:       [10, 10, 10, 10], // هوامش متزنة
+                filename:     'دراسة_مشروع_منظومة_الوقود_المطور_عبدالله_البكري.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                // استخدام نمط تقسيم يعتمد على تجنب كسر الكروت (matrix-card) دون إحداث فراغات كبيرة
+                pagebreak:    { mode: ['css', 'legacy'] }
+            };
+
+            // إنشاء ملف الـ PDF وحفظه مباشرة بجهاز العميل
+            html2pdf().set(opt).from(element).save().then(() => {
+                // إعادة إظهار الأزرار بعد انتهاء الحفظ
+                document.querySelectorAll('.no-print').forEach(el => el.style.display = 'flex');
+            }).catch(err => {
+                console.error("خطأ أثناء إنشاء الـ PDF:", err);
+                // إظهار الأزرار في حال حدوث خطأ
+                document.querySelectorAll('.no-print').forEach(el => el.style.display = 'flex');
+            });
+        }
+
+        // ربط الأزرار بالدالة
+        document.getElementById('save-pdf-btn').addEventListener('click', downloadPDF);
+    </script>
+</body>
+</html>
